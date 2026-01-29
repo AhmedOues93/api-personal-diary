@@ -4,6 +4,7 @@ import Entry from "../models/Entry.js";
 
 const router = express.Router();
 
+// Get all entries
 router.get("/", async (req, res) => {
   try {
     const entries = await Entry.find();
@@ -13,6 +14,20 @@ router.get("/", async (req, res) => {
   }
 });
 
+// Get single entry
+router.get("/:id", async (req, res) => {
+  try {
+    const entry = await Entry.findById(req.params.id);
+    if (!entry) {
+      return res.status(404).json({ message: "Entry not found" });
+    }
+    res.json(entry);
+  } catch (err) {
+    res.status(500).json({ message: "Error retrieving entry" });
+  }
+});
+
+// Create new entry
 router.post("/", async (req, res) => {
   try {
     const entry = new Entry(req.body);
@@ -23,6 +38,8 @@ router.post("/", async (req, res) => {
   }
 });
 
+
+  // Delete entry
 router.delete("/:id", async (req, res) => {
   try {
     const entry = await Entry.findByIdAndDelete(req.params.id);
@@ -32,6 +49,22 @@ router.delete("/:id", async (req, res) => {
     res.json({ message: "Entry deleted successfully" });
   } catch (err) {
     res.status(500).json({ message: "Error deleting entry" });
+  }
+});
+
+
+  // Update entry
+router.put("/:id", async (req, res) => {
+  try {
+    const entry = await Entry.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+    });
+    if (!entry) {
+      return res.status(404).json({ message: "Entry not found" });
+    }
+    res.json(entry);
+  } catch (err) {
+    res.status(500).json({ message: "Error updating entry" });
   }
 });
 
